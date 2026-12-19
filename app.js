@@ -55,7 +55,8 @@ const store = {
 
 /* ---------------- State ---------------- */
 const tried = new Map(); // code -> timestamp
-let state = { current: 0, found: null, foundAt: null };
+const FRESH = () => ({ current: 0, found: null, foundAt: null, lastBackupAt: null, lastBackupCount: 0 });
+let state = FRESH();
 const saveMeta = () => store.saveMeta({ ...state }).catch(storageError);
 
 function storageError(e) {
@@ -155,6 +156,7 @@ async function onNext() {
   renderCode(1);
   renderProgress();
   historyDirty = true;
+  if (added && maybeNudgeBackup()) return;
   if (added) {
     toast(`${pad(was)} marked tried`, 'Undo', async () => {
       tried.delete(was);
@@ -250,7 +252,8 @@ function onKeepGoing() {
 /* ---------------- History ---------------- */
 let historyDirty = true;
 let selectedBlock = null;
-let recentLimit = 30;
+const PAGE_SIZE = 20;
+let page = 0; // 0 = newest
 
 function renderHistory() {
   // Map: 100 blocks of 100 codes
@@ -279,15 +282,22 @@ function renderHistory() {
   // Recent
   const list = [...tried.entries()].sort((a, b) => b[1] - a[1]);
   const ol = $('recent');
-  ol.innerHTML = list.slice(0, recentLimit).map(([c, at]) =>
+  const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+  if (page > pages - 1) page = pages - 1;
+  const from = page * PAGE_SIZE;
+  ol.innerHTML = list.slice(from, from + PAGE_SIZE).map(([c, at]) =>
     `<li><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span class="rc">${pad(c)}</span>` +
     `<span class="rt"><span>${fmtDate(at)}</span><span>${fmtClock(at)}</span></span>` +
     `<button class="undo" data-c="${c}" aria-label="Mark ${pad(c)} untried"><svg class="ic"><use href="#i-reset"/></svg></button></li>`
   ).join('');
   $('emptyRecent').hidden = list.length > 0;
-  $('moreBtn').hidden = list.length <= recentLimit;
+  $('pager').hidden = pages <= 1;
+  $('pgLabel').textContent = `${(from + 1).toLocaleString()}–${Math.min(from + PAGE_SIZE, list.length).toLocaleString()} of ${list.length.toLocaleString()} · Page ${page + 1} of ${pages}`;
+  $('pgPrev').disabled = page === 0;
+  $('pgNext').disabled = page >= pages - 1;
   $('recentCount').textContent = list.length ? `${list.length.toLocaleString()} total` : '';
   updateCheck();
+  renderBackupInfo();
   historyDirty = false;
 }
 
@@ -326,11 +336,12 @@ async function onExport() {
     attempts: [...tried.entries()].sort((a, b) => a[0] - b[0]).map(([code, at]) => ({ code: pad(code), at })),
   };
   const name = `lock-codes-${new Date().toISOString().slice(0, 10)}.json`;
-  const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
   const file = new File([blob], name, { type: 'application/json' });
   try {
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       await navigator.share({ files: [file], title: 'Lock Codes backup' });
+      markBackedUp();
       return;
     }
   } catch (e) {
@@ -342,7 +353,35 @@ async function onExport() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
+  markBackedUp();
   toast('Backup saved');
+}
+
+function markBackedUp() {
+  state.lastBackupAt = Date.now();
+  state.lastBackupCount = tried.size;
+  saveMeta();
+  renderBackupInfo();
+}
+
+function renderBackupInfo() {
+  const since = Math.max(0, tried.size - (state.lastBackupCount || 0));
+  $('backupInfo').textContent = state.lastBackupAt
+    ? `Last backup ${fmtTime(state.lastBackupAt, true)}${since ? `, ${since.toLocaleString()} new ${since === 1 ? 'code' : 'codes'} since` : ''}.`
+    : tried.size ? 'No backup yet.' : '';
+}
+
+// Gentle reminder every 500 new codes without a backup (once per milestone).
+let lastNudge = 0;
+function maybeNudgeBackup() {
+  const since = tried.size - (state.lastBackupCount || 0);
+  const milestone = Math.floor(since / 500);
+  if (milestone >= 1 && milestone > lastNudge) {
+    lastNudge = milestone;
+    toast(`${(milestone * 500).toLocaleString()} codes since last backup`, 'Back up', onExport);
+    return true;
+  }
+  return false;
 }
 
 async function onImportFile(e) {
@@ -361,6 +400,7 @@ async function onImportFile(e) {
       if (have === undefined || at < have) { tried.set(code, at); add.push({ code, at }); }
     }
     await store.putMany(add);
+    state.lastBackupCount = (state.lastBackupCount || 0) + add.length; // imported codes already live in a file
     const s = data.state || {};
     if (state.found === null && Number.isInteger(s.found)) { state.found = s.found; state.foundAt = s.foundAt || Date.now(); }
     if (tried.size && tried.has(state.current)) {
@@ -386,7 +426,7 @@ async function onReset() {
   if (!ok) return;
   await store.clear().catch(storageError);
   tried.clear();
-  state = { current: 0, found: null, foundAt: null };
+  state = FRESH();
   selectedBlock = null;
   $('detail').hidden = true;
   shown = null;
@@ -442,7 +482,7 @@ function showView(name) {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === name));
   $('title').textContent = name === 'tracker' ? 'Tracker' : 'History';
   document.body.classList.toggle('on-history', name === 'history');
-  if (name === 'history' && historyDirty) renderHistory();
+  if (name === 'history') { page = 0; renderHistory(); }
   if (name === 'history' && selectedBlock !== null) renderDetail();
   window.scrollTo({ top: 0 });
 }
@@ -544,7 +584,13 @@ function bind() {
     const b = e.target.closest('.undo');
     if (b) unmarkCode(Number(b.dataset.c));
   });
-  $('moreBtn').addEventListener('click', () => { recentLimit += 100; renderHistory(); });
+  const turn = (d) => {
+    page += d;
+    renderHistory();
+    $('recent').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  };
+  $('pgPrev').addEventListener('click', () => turn(-1));
+  $('pgNext').addEventListener('click', () => turn(1));
 
   $('exportBtn').addEventListener('click', onExport);
   $('importBtn').addEventListener('click', () => $('importFile').click());
@@ -566,13 +612,32 @@ async function init() {
   try {
     const { attempts, meta } = await store.load();
     for (const a of attempts) tried.set(a.code, a.at);
-    if (meta) state = { current: 0, found: null, foundAt: null, ...meta };
+    if (meta) state = { ...FRESH(), ...meta };
   } catch (e) {
     storageError(e);
   }
   renderAll();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  registerSW();
+}
+
+// Keep the installed app up to date: check for a new version on launch and whenever
+// the app comes back to the foreground, and reload once when a new version takes over.
+function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloaded) return;
+    reloaded = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    reg.update().catch(() => {});
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 init();

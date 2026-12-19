@@ -139,18 +139,24 @@
           <span class="muted small" id="recentCount"></span>
         </div>
         <ol id="recent" class="recent"></ol>
-        <button id="moreBtn" class="btn ghost small full" hidden>Show more</button>
+        <div id="pager" class="pager" hidden>
+          <button id="pgPrev" class="icon-btn pg" aria-label="Newer attempts"><svg class="ic"><use href="#i-left"/></svg></button>
+          <span id="pgLabel" class="pg-label"></span>
+          <button id="pgNext" class="icon-btn pg" aria-label="Older attempts"><svg class="ic"><use href="#i-right"/></svg></button>
+        </div>
         <p id="emptyRecent" class="empty">No codes tried yet.</p>
       </div>
 
       <div class="card">
         <span class="card-label">Backup</span>
-        <p class="muted small">Your codes live only on this phone. Save a backup file now and then.</p>
+        <p class="muted small">Your codes live only on this phone. Save a backup file now and then (to Files or iCloud Drive).</p>
+        <p id="backupInfo" class="small backup-info"></p>
         <div class="backup-row">
           <button id="exportBtn" class="btn ghost small"><svg class="ic"><use href="#i-down"/></svg><span>Export</span></button>
           <button id="importBtn" class="btn ghost small"><svg class="ic"><use href="#i-up"/></svg><span>Import</span></button>
           <input id="importFile" type="file" accept="application/json,.json" hidden>
         </div>
+        <p class="muted small ver">App version 6</p>
         <button id="resetBtn" class="link danger"><svg class="ic sm"><use href="#i-trash"/></svg>Reset everything</button>
       </div>
     </section>
