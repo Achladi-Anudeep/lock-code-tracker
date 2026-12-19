@@ -30,12 +30,16 @@
       <symbol id="i-up" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5"/><path d="M5 19.5h14"/></g></symbol>
       <symbol id="i-trash" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 7h15M10 7V5h4v2M6.5 7l.8 12.5h9.4L17.5 7"/></g></symbol>
       <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3.5c.6 4.2 2.3 5.9 6.5 6.5-4.2.6-5.9 2.3-6.5 6.5-.6-4.2-2.3-5.9-6.5-6.5 4.2-.6 5.9-2.3 6.5-6.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 4.5v3.8h3.8"/></g></symbol>
       <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11m0-11-11 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
 
   <header class="topbar">
     <h1 id="title">Tracker</h1>
+    <button id="topResetBtn" class="top-action" aria-label="Reset all progress">
+      <svg class="ic"><use href="#i-reset"/></svg><span>Reset</span>
+    </button>
   </header>
 
   <main>
@@ -149,7 +153,7 @@
           <button id="importBtn" class="btn ghost small"><svg class="ic"><use href="#i-up"/></svg><span>Import</span></button>
           <input id="importFile" type="file" accept="application/json,.json" hidden>
         </div>
-        <button id="resetBtn" class="link danger"><svg class="ic sm"><use href="#i-trash"/></svg>Erase everything</button>
+        <button id="resetBtn" class="link danger"><svg class="ic sm"><use href="#i-trash"/></svg>Reset everything</button>
       </div>
     </section>
   </main>

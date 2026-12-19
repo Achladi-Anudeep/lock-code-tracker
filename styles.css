@@ -38,6 +38,18 @@ button { touch-action: manipulation; cursor: pointer; }
   -webkit-backdrop-filter: saturate(1.4) blur(14px);
   backdrop-filter: saturate(1.4) blur(14px);
 }
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.top-action {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 34px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface); color: var(--muted);
+  font-size: 14px; font-weight: 600;
+  transition: color .2s, transform .12s var(--ease);
+}
+.top-action .ic { width: 17px; height: 17px; transition: transform .45s var(--ease); }
+.top-action:active { transform: scale(.95); color: var(--danger); }
+.top-action:active .ic { transform: rotate(-120deg); }
 .topbar h1 { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; }
 
 main {

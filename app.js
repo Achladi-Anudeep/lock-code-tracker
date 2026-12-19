@@ -365,7 +365,12 @@ async function onImportFile(e) {
 }
 
 async function onReset() {
-  const ok = await confirmSheet('Erase everything?', 'All tried codes and the found code will be deleted from this phone. Export a backup first if you might need it.', 'Erase');
+  const n = tried.size;
+  const ok = await confirmSheet(
+    'Reset all progress?',
+    `This deletes ${n.toLocaleString()} tried ${n === 1 ? 'code' : 'codes'}${state.found !== null ? ' and the found code' : ''} from this phone and starts again at 0000. It can't be undone, so export a backup first if you might need it.`,
+    'Reset'
+  );
   if (!ok) return;
   await store.clear().catch(storageError);
   tried.clear();
@@ -374,7 +379,8 @@ async function onReset() {
   $('detail').hidden = true;
   shown = null;
   renderAll();
-  toast('Everything erased');
+  showView('tracker');
+  toast('Progress reset');
 }
 
 /* ---------------- UI helpers ---------------- */
@@ -404,6 +410,7 @@ function hideToast() { $('toast').classList.remove('show'); }
 
 function confirmSheet(title, text, okLabel) {
   return new Promise((resolve) => {
+    hideToast();
     $('sheetTitle').textContent = title;
     $('sheetText').textContent = text;
     $('sheetOk').textContent = okLabel;
@@ -524,6 +531,7 @@ function bind() {
   $('importBtn').addEventListener('click', () => $('importFile').click());
   $('importFile').addEventListener('change', onImportFile);
   $('resetBtn').addEventListener('click', onReset);
+  $('topResetBtn').addEventListener('click', onReset);
 
   // Keyboard shortcuts for desktop use
   document.addEventListener('keydown', (e) => {
