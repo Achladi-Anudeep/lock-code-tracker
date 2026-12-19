@@ -334,3 +334,16 @@ main {
 .ver { margin: 12px 0 0; }
 .backup-info { margin: 4px 0 0; color: var(--ink); }
 .backup-info:empty { display: none; }
+
+.search { margin-bottom: 6px; }
+.search .icon-btn { margin-right: -6px; }
+input[type="search"]::-webkit-search-cancel-button { display: none; }
+.check-result { display: block; margin: 10px 0 4px; padding: 12px 14px; border-radius: 13px; font-size: 15px; animation: fadeUp .25s var(--ease); }
+.check-result.yes { background: var(--accent-soft); color: var(--accent); }
+.check-result.no { background: #F1F0EB; color: var(--ink); }
+.cr-text { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.cr-text .ic { margin-top: 1px; }
+.check-result.no .cr-text .ic { color: var(--muted); }
+.cr-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.cr-actions .btn { height: 42px; font-size: 14px; padding: 0 10px; }
+.recent mark { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 0 1px; }

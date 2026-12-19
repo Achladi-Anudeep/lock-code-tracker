@@ -279,23 +279,30 @@ function renderHistory() {
   });
   if (selectedBlock !== null) renderDetail();
 
-  // Recent
-  const list = [...tried.entries()].sort((a, b) => b[1] - a[1]);
+  // Tried codes list (newest first), filtered by the search box
+  const q = $('searchInput').value;
+  let list = [...tried.entries()].sort((a, b) => b[1] - a[1]);
+  if (q) list = list.filter(([c]) => pad(c).includes(q));
   const ol = $('recent');
   const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   if (page > pages - 1) page = pages - 1;
   const from = page * PAGE_SIZE;
   ol.innerHTML = list.slice(from, from + PAGE_SIZE).map(([c, at]) =>
-    `<li><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span class="rc">${pad(c)}</span>` +
+    `<li><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span class="rc">${highlight(pad(c), q)}</span>` +
     `<span class="rt"><span>${fmtDate(at)}</span><span>${fmtClock(at)}</span></span>` +
     `<button class="undo" data-c="${c}" aria-label="Mark ${pad(c)} untried"><svg class="ic"><use href="#i-reset"/></svg></button></li>`
   ).join('');
-  $('emptyRecent').hidden = list.length > 0;
+  const empty = $('emptyRecent');
+  empty.hidden = list.length > 0 || q.length === 4;
+  empty.textContent = q ? `No tried codes contain ${q}.` : 'No codes tried yet.';
   $('pager').hidden = pages <= 1;
   $('pgLabel').textContent = `${(from + 1).toLocaleString()}–${Math.min(from + PAGE_SIZE, list.length).toLocaleString()} of ${list.length.toLocaleString()} · Page ${page + 1} of ${pages}`;
   $('pgPrev').disabled = page === 0;
   $('pgNext').disabled = page >= pages - 1;
-  $('recentCount').textContent = list.length ? `${list.length.toLocaleString()} total` : '';
+  $('recentCount').textContent = q
+    ? `${list.length.toLocaleString()} ${list.length === 1 ? 'match' : 'matches'}`
+    : list.length ? `${list.length.toLocaleString()} total` : '';
+  $('searchClear').hidden = !q;
   updateCheck();
   renderBackupInfo();
   historyDirty = false;
@@ -314,16 +321,25 @@ function renderDetail() {
   $('detailGrid').innerHTML = html;
 }
 
+const highlight = (code, q) => {
+  if (!q) return code;
+  const i = code.indexOf(q);
+  return `${code.slice(0, i)}<mark>${code.slice(i, i + q.length)}</mark>${code.slice(i + q.length)}`;
+};
+
+// A full 4-digit search gets a clear answer: tried (with date and time) or not tried, with actions.
 function updateCheck() {
-  const v = $('checkInput').value.trim();
+  const v = $('searchInput').value;
   const out = $('checkResult');
-  if (!/^\d{4}$/.test(v)) { out.hidden = true; return; }
-  const at = tried.get(Number(v));
+  if (v.length !== 4) { out.hidden = true; return; }
+  const c = Number(v);
+  const at = tried.get(c);
   out.hidden = false;
-  out.className = 'check-result' + (at ? ' yes' : '');
+  out.className = 'check-result ' + (at ? 'yes' : 'no');
   out.innerHTML = at
-    ? `<svg class="ic"><use href="#i-check"/></svg>${v} was tried ${fmtTime(at, true)}`
-    : `<svg class="ic"><use href="#i-lock"/></svg>${v} has not been tried`;
+    ? `<div class="cr-text"><svg class="ic"><use href="#i-check"/></svg><span><b>${v} was tried</b><br>${fmtDate(at)} at ${fmtClock(at)}</span></div>`
+    : `<div class="cr-text"><svg class="ic"><use href="#i-lock"/></svg><span><b>${v} has not been tried</b></span></div>` +
+      `<div class="cr-actions"><button class="btn small ghost" data-act="go" data-c="${c}">Open in tracker</button><button class="btn small primary" data-act="log" data-c="${c}">Log as tried</button></div>`;
 }
 
 /* ---------------- Backup ---------------- */
@@ -553,10 +569,21 @@ function bind() {
     input.blur();
     goTo(c);
   });
-  for (const id of ['jumpInput', 'checkInput']) {
+  for (const id of ['jumpInput', 'searchInput']) {
     $(id).addEventListener('input', (e) => { e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4); });
   }
-  $('checkInput').addEventListener('input', updateCheck);
+  $('searchInput').addEventListener('input', () => { page = 0; renderHistory(); });
+  $('searchClear').addEventListener('click', () => { $('searchInput').value = ''; page = 0; renderHistory(); $('searchInput').focus(); });
+  $('checkResult').addEventListener('click', async (e) => {
+    const b = e.target.closest('[data-act]');
+    if (!b) return;
+    const c = Number(b.dataset.c);
+    if (b.dataset.act === 'go') { goTo(c); showView('tracker'); return; }
+    if (await markTried(c)) {
+      refreshAfterChange();
+      toast(`${pad(c)} logged as tried`, 'Undo', () => unmarkCode(c));
+    }
+  });
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => showView(t.dataset.view)));
 

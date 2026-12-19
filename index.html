@@ -109,12 +109,23 @@
       </div>
 
       <div class="card">
-        <label for="checkInput" class="card-label">Was a code tried?</label>
+        <div class="card-head">
+          <span class="card-label">Tried codes</span>
+          <span class="muted small" id="recentCount"></span>
+        </div>
         <div class="search">
           <svg class="ic"><use href="#i-search"/></svg>
-          <input id="checkInput" class="field mono bare" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Type 4 digits" autocomplete="off">
+          <input id="searchInput" class="field mono bare" type="search" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Search, e.g. 1234 or 12" autocomplete="off" aria-label="Search tried codes">
+          <button id="searchClear" class="icon-btn" aria-label="Clear search" hidden><svg class="ic sm"><use href="#i-x"/></svg></button>
         </div>
-        <p id="checkResult" class="check-result" hidden></p>
+        <div id="checkResult" class="check-result" hidden></div>
+        <ol id="recent" class="recent"></ol>
+        <div id="pager" class="pager" hidden>
+          <button id="pgPrev" class="icon-btn pg" aria-label="Newer attempts"><svg class="ic"><use href="#i-left"/></svg></button>
+          <span id="pgLabel" class="pg-label"></span>
+          <button id="pgNext" class="icon-btn pg" aria-label="Older attempts"><svg class="ic"><use href="#i-right"/></svg></button>
+        </div>
+        <p id="emptyRecent" class="empty">No codes tried yet.</p>
       </div>
 
       <div class="card">
@@ -134,20 +145,6 @@
       </div>
 
       <div class="card">
-        <div class="card-head">
-          <span class="card-label">Recent attempts</span>
-          <span class="muted small" id="recentCount"></span>
-        </div>
-        <ol id="recent" class="recent"></ol>
-        <div id="pager" class="pager" hidden>
-          <button id="pgPrev" class="icon-btn pg" aria-label="Newer attempts"><svg class="ic"><use href="#i-left"/></svg></button>
-          <span id="pgLabel" class="pg-label"></span>
-          <button id="pgNext" class="icon-btn pg" aria-label="Older attempts"><svg class="ic"><use href="#i-right"/></svg></button>
-        </div>
-        <p id="emptyRecent" class="empty">No codes tried yet.</p>
-      </div>
-
-      <div class="card">
         <span class="card-label">Backup</span>
         <p class="muted small">Your codes live only on this phone. Save a backup file now and then (to Files or iCloud Drive).</p>
         <p id="backupInfo" class="small backup-info"></p>
@@ -156,7 +153,7 @@
           <button id="importBtn" class="btn ghost small"><svg class="ic"><use href="#i-up"/></svg><span>Import</span></button>
           <input id="importFile" type="file" accept="application/json,.json" hidden>
         </div>
-        <p class="muted small ver">App version 6</p>
+        <p class="muted small ver">App version 7</p>
         <button id="resetBtn" class="link danger"><svg class="ic sm"><use href="#i-trash"/></svg>Reset everything</button>
       </div>
     </section>
