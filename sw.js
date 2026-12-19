@@ -1,5 +1,5 @@
 // Offline cache for the app shell. Bump VERSION when files change.
-const VERSION = 'lock-codes-v3';
+const VERSION = 'lock-codes-v4';
 const ASSETS = [
   './',
   './index.html',

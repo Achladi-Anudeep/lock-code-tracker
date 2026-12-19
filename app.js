@@ -88,7 +88,7 @@ function renderCode(dir = 0) {
   const status = $('status');
   status.classList.toggle('tried', isTried);
   status.innerHTML = isTried
-    ? `<svg class="ic"><use href="#i-check"/></svg>Tried at ${fmtTime(at)}`
+    ? `<svg class="ic"><use href="#i-check"/></svg>Tried ${fmtTime(at)}`
     : 'Not tried yet';
   $('unmarkBtn').hidden = !isTried;
   $('prevBtn').disabled = state.current === 0;
@@ -175,16 +175,26 @@ function onPrev() {
   renderCode(-1);
 }
 
-async function onUnmark() {
-  const c = state.current;
-  if (!tried.has(c)) return;
+// Remove one attempt; the toast offers Undo, which restores it with its original date and time.
+async function unmarkCode(c) {
+  const at = tried.get(c);
+  if (at === undefined) return;
   tried.delete(c);
   await store.del(c).catch(storageError);
+  refreshAfterChange();
+  toast(`${pad(c)} marked untried`, 'Undo', async () => {
+    tried.set(c, at);
+    await store.put(c, at).catch(storageError);
+    refreshAfterChange();
+  });
+}
+function refreshAfterChange() {
   renderCode();
   renderProgress();
   historyDirty = true;
-  toast(`${pad(c)} marked untried`);
+  if ($('view-history').classList.contains('active')) renderHistory();
 }
+const onUnmark = () => unmarkCode(state.current);
 
 function readCodeInput(input) {
   const v = input.value.trim();
@@ -270,7 +280,9 @@ function renderHistory() {
   const list = [...tried.entries()].sort((a, b) => b[1] - a[1]);
   const ol = $('recent');
   ol.innerHTML = list.slice(0, recentLimit).map(([c, at]) =>
-    `<li><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span class="rc">${pad(c)}</span><span class="rt">${fmtTime(at)}</span></li>`
+    `<li><span class="tick"><svg class="ic"><use href="#i-check"/></svg></span><span class="rc">${pad(c)}</span>` +
+    `<span class="rt"><span>${fmtDate(at)}</span><span>${fmtClock(at)}</span></span>` +
+    `<button class="undo" data-c="${c}" aria-label="Mark ${pad(c)} untried"><svg class="ic"><use href="#i-reset"/></svg></button></li>`
   ).join('');
   $('emptyRecent').hidden = list.length > 0;
   $('moreBtn').hidden = list.length <= recentLimit;
@@ -384,13 +396,15 @@ async function onReset() {
 }
 
 /* ---------------- UI helpers ---------------- */
+const fmtDate = (ms) => new Date(ms).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' });
+const fmtClock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
 function fmtTime(ms, long = false) {
   const d = new Date(ms);
   const now = new Date();
   const sameDay = d.toDateString() === now.toDateString();
   const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  if (sameDay) return long ? `today at ${time}` : time;
-  const date = d.toLocaleDateString([], { month: 'short', day: 'numeric' });
+  if (sameDay) return long ? `today at ${time}` : `today, ${time}`;
+  const date = d.toLocaleDateString([], { month: 'short', day: 'numeric', year: d.getFullYear() === now.getFullYear() ? undefined : 'numeric' });
   return long ? `on ${date} at ${time}` : `${date}, ${time}`;
 }
 
@@ -525,6 +539,10 @@ function bind() {
     if (!b) return;
     goTo(Number(b.dataset.c));
     showView('tracker');
+  });
+  $('recent').addEventListener('click', (e) => {
+    const b = e.target.closest('.undo');
+    if (b) unmarkCode(Number(b.dataset.c));
   });
   $('moreBtn').addEventListener('click', () => { recentLimit += 100; renderHistory(); });
 

@@ -236,7 +236,16 @@ main {
 .recent li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); }
 .recent li:first-child { border-top: 0; }
 .recent .rc { font-family: var(--font-num); font-size: 19px; font-weight: 600; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
-.recent .rt { margin-left: auto; font-size: 13px; color: var(--muted); }
+.recent .rt { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; font-size: 13px; line-height: 1.3; color: var(--muted); font-variant-numeric: tabular-nums; }
+.recent .rt span:first-child { color: var(--ink); font-weight: 500; }
+.recent .undo {
+  width: 36px; height: 36px; margin-right: -6px; flex: none;
+  display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: transparent; color: var(--muted);
+  transition: background-color .2s, color .2s;
+}
+.recent .undo .ic { width: 18px; height: 18px; }
+.recent .undo:active { background: var(--accent-soft); color: var(--accent); }
 .recent .tick { width: 22px; height: 22px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
 .recent .tick .ic { width: 14px; height: 14px; }
 .recent li.new { animation: fadeUp .3s var(--ease); }
