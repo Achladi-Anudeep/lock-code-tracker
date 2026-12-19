@@ -88,7 +88,7 @@ function renderCode(dir = 0) {
   const status = $('status');
   status.classList.toggle('tried', isTried);
   status.innerHTML = isTried
-    ? `<svg class="ic"><use href="#i-check"/></svg>Tried ${fmtTime(at)}`
+    ? `<svg class="ic"><use href="#i-check"/></svg>Tried at ${fmtTime(at)}`
     : 'Not tried yet';
   $('unmarkBtn').hidden = !isTried;
   $('prevBtn').disabled = state.current === 0;
@@ -427,6 +427,7 @@ function showView(name) {
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.view === name));
   $('title').textContent = name === 'tracker' ? 'Tracker' : 'History';
+  document.body.classList.toggle('on-history', name === 'history');
   if (name === 'history' && historyDirty) renderHistory();
   if (name === 'history' && selectedBlock !== null) renderDetail();
   window.scrollTo({ top: 0 });

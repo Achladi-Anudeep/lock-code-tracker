@@ -36,56 +36,54 @@
   </svg>
 
   <header class="topbar">
-    <h1 id="title">Tracker</h1>
+    <div class="brand">
+      <svg id="lockIcon" class="lock-icon"><use href="#i-lock"/></svg>
+      <h1 id="title">Tracker</h1>
+    </div>
     <button id="topResetBtn" class="top-action" aria-label="Reset all progress">
-      <svg class="ic"><use href="#i-reset"/></svg><span>Reset</span>
+      <svg class="ic"><use href="#i-reset"/></svg>
     </button>
   </header>
 
   <main>
     <!-- Tracker -->
     <section id="view-tracker" class="view active" aria-label="Tracker">
-      <div id="runPanel">
-        <div class="lock-wrap">
-          <svg id="lockIcon" class="lock-icon"><use href="#i-lock"/></svg>
-        </div>
-
-        <div class="code" id="code" aria-live="polite">
-          <span class="digit"><span>0</span></span><span class="digit"><span>0</span></span><span class="digit"><span>0</span></span><span class="digit"><span>0</span></span>
-        </div>
-
-        <div class="status-row">
-          <span id="status" class="pill">Not tried yet</span>
-          <button id="unmarkBtn" class="link" hidden>Mark untried</button>
-        </div>
-
-        <div class="nav-row">
-          <button id="prevBtn" class="btn ghost" aria-label="Previous code">
-            <svg class="ic"><use href="#i-left"/></svg><span>Prev</span>
-          </button>
-          <button id="nextBtn" class="btn primary" aria-label="Mark tried and go to next code">
-            <span>Next</span><svg class="ic"><use href="#i-right"/></svg>
-          </button>
-        </div>
-        <p class="hint">Next marks this code as tried and moves on.</p>
-
+      <div id="runPanel" class="run">
         <div class="progress">
           <div class="bar"><span id="bar"></span></div>
-          <div class="progress-text"><b id="triedCount">0</b> of 10,000 tried <span class="dot">·</span> <span id="pct">0%</span></div>
+          <div class="progress-text"><span><b id="triedCount">0</b> of 10,000 tried</span><span id="pct">0%</span></div>
         </div>
 
-        <form id="jumpForm" class="card jump" autocomplete="off">
-          <label for="jumpInput" class="card-label">Go to or log any code</label>
-          <div class="jump-row">
-            <input id="jumpInput" class="field mono" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" enterkeyhint="go">
-            <button type="submit" class="btn small">Go</button>
-            <button type="button" id="logBtn" class="btn small ghost">Log tried</button>
+        <div class="stage">
+          <div class="code" id="code" aria-live="polite">
+            <span class="digit"><span>0</span></span><span class="digit"><span>0</span></span><span class="digit"><span>0</span></span><span class="digit"><span>0</span></span>
           </div>
-        </form>
+          <div class="status-row">
+            <span id="status" class="pill">Not tried yet</span>
+            <button id="unmarkBtn" class="link" hidden>Undo</button>
+          </div>
+        </div>
 
-        <button id="workedBtn" class="btn worked">
-          <svg class="ic"><use href="#i-unlock"/></svg><span>It worked</span>
-        </button>
+        <div class="controls">
+          <div class="nav-row">
+            <button id="prevBtn" class="btn ghost" aria-label="Previous code">
+              <svg class="ic"><use href="#i-left"/></svg><span>Prev</span>
+            </button>
+            <button id="nextBtn" class="btn primary" aria-label="Mark tried and go to next code">
+              <span>Next</span><svg class="ic"><use href="#i-right"/></svg>
+            </button>
+          </div>
+
+          <form id="jumpForm" class="jump-row" autocomplete="off">
+            <input id="jumpInput" class="field mono" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="Any code" enterkeyhint="go" aria-label="Go to or log any code">
+            <button type="submit" class="btn small ghost">Go</button>
+            <button type="button" id="logBtn" class="btn small ghost">Log tried</button>
+          </form>
+
+          <button id="workedBtn" class="worked">
+            <svg class="ic"><use href="#i-unlock"/></svg><span>It worked</span>
+          </button>
+        </div>
       </div>
 
       <div id="solvedPanel" class="solved" hidden>
